@@ -1,0 +1,27 @@
+{
+  "unknown-message": {
+    "message": "unknown-message",
+    "vars": {},
+    "error": "ResolutionError"
+  },
+  "cycle-a": {
+    "message": "cycle-a",
+    "vars": {},
+    "expected": "points to points back to {cycle-a}"
+  },
+  "cycle-b": {
+    "message": "cycle-b",
+    "vars": {},
+    "expected": "points back to points to {cycle-b}"
+  },
+  "self-cycle": {
+    "message": "self-cycle",
+    "vars": {},
+    "expected": "{self-cycle}"
+  },
+  "select-without-default": {
+    "message": "bad-select",
+    "vars": {},
+    "error": "ResolutionError"
+  }
+}
