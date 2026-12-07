@@ -125,8 +125,10 @@ end
     v&.dig("crate", "max_version") == version ? "crates=#{version}" : nil
   },
   "rhoella/rhoella-ts" => lambda { |version|
-    v = http_json("https://registry.npmjs.org/rhoella/latest")
-    v&.dig("dist-tags", "latest") == version ? "npm=#{version}" : nil
+    # the per-version document (/rhoella/latest) carries no dist-tags;
+    # the dist-tags endpoint is the lightweight source of truth
+    v = http_json("https://registry.npmjs.org/-/package/rhoella/dist-tags")
+    v&.dig("latest") == version ? "npm=#{version}" : nil
   },
   "rhoella/rhoella-py" => lambda { |version|
     v = http_json("https://pypi.org/pypi/rhoella/json")
