@@ -1,6 +1,10 @@
 {
   "schema": "rhoella.punctuation/v1",
   "profiles": {
+    "deu-Latn": {
+      "file": "deu-Latn.json",
+      "sha256": "732e4b0ee53aaa44c24222586710def68ad5c7d21337ba42012f84c16066f72f"
+    },
     "eng-Latn": {
       "file": "eng-Latn.json",
       "sha256": "6b8035797f527f1e172d628f447bf5cbba8539840820de82d5a4980d8ace819a"
@@ -21,14 +25,5 @@
       "file": "zho-Hant-TW.json",
       "sha256": "8f8eb7278ffb51541f1d4250a56f1749850fcde4ba640b81a0500e2c4998c244"
     }
-  },
-  "legacy": {
-    "ja": "jpn-Jpan",
-    "zh": "zho-Hans",
-    "zh-CN": "zho-Hans",
-    "zh-Hans": "zho-Hans",
-    "zh-Hans-CN": "zho-Hans",
-    "zh-Hans-SG": "zho-Hans",
-    "zh-SG": "zho-Hans"
   }
 }
