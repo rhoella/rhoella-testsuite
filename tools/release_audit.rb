@@ -21,9 +21,13 @@ require "time"
 
 RETRIES = 5
 RETRY_WAIT = 30
+# The rhoella gem's platform set since 0.3.81: the glibc Linux builds are
+# tagged -linux-gnu beside the -linux-musl ones — never the generic -linux
+# tag beside -linux-musl (rake-compiler-dock#117: the generic tag matches
+# musl hosts too). Versions ≤ 0.3.80 keep the old -linux set on rubygems.
 GEM_PLATFORMS = %w[
-  ruby aarch64-linux aarch64-linux-musl aarch64-mingw-ucrt arm-linux
-  arm-linux-musl arm64-darwin x64-mingw-ucrt x86_64-darwin x86_64-linux
+  ruby aarch64-linux-gnu aarch64-linux-musl aarch64-mingw-ucrt arm-linux-gnu
+  arm-linux-musl arm64-darwin x64-mingw-ucrt x86_64-darwin x86_64-linux-gnu
   x86_64-linux-musl
 ].freeze
 
