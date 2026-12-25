@@ -5,7 +5,9 @@
 # GitHub Release — and for the rhoella gem, the whole platform set must be
 # on rubygems.org with every platform variant published BEFORE the `ruby`
 # variant, so a resolve can never land on a version without its
-# precompiled builds (rhoella/rhoella#74).
+# precompiled builds (rhoella/rhoella#74). One upstream trigger is watched
+# too: the stable rake-compiler-dock release that carries Ruby 4.1.0 final
+# is the cue to move the gem's cross build off the rc image.
 #
 #   ruby tools/release_audit.rb
 #
@@ -222,6 +224,47 @@ end
     failures << "#{repo}: #{e.message}"
     report << ["#{name} core lock", path, "-", "-", "FAIL"]
   end
+end
+
+# --- the Ruby 4.1 platform rebuild: the stable dock release is the trigger --
+# The gem's 4.1 platform binary is cross-built by the rake-compiler-dock
+# image its release workflow pins — `docker-rake-compiler-dock-1.13`, the
+# rc1 image whose Ruby is 4.1.0-preview1. The binary loads on 4.1.0 final
+# (a released Ruby compiles out the prerelease-only extension ABI check,
+# rhoella/rhoella#379), but it is to be rebuilt against the 4.1.0 final
+# headers once rake-compiler-dock ships them in a stable release
+# (rake-compiler-dock#222). Until that release exists the row is a wait;
+# from then on the release workflow must have left the rc image.
+DOCK_WITH_RUBY_4_1_0_FINAL = [1, 13, 0].freeze
+RC_DOCK_IMAGE_TAG = "docker-rake-compiler-dock-1.13".freeze
+begin
+  stable = gh("repos/rake-compiler/rake-compiler-dock/releases?per_page=30")
+            .reject { |release| release["prerelease"] || release["draft"] }
+            .map { |release| release["tag_name"].delete_prefix("v") }
+            .select { |version| version.match?(/\A\d+\.\d+\.\d+\z/) }
+            .max_by { |version| version.split(".").map(&:to_i) }
+  raise "no stable rake-compiler-dock release listed" unless stable
+
+  dock = stable.split(".").first(3).map(&:to_i)
+  if (dock <=> DOCK_WITH_RUBY_4_1_0_FINAL).negative?
+    report << ["rhoella 4.1 dock", "rake-compiler-dock", "stable >= 1.13.0",
+               "stable #{stable} (the rc image: preview1)", "ok (waiting)"]
+  else
+    workflow = Base64.decode64(gh("repos/rhoella/rhoella/contents/.github/workflows/release.yml").fetch("content"))
+    moved = !workflow.include?(RC_DOCK_IMAGE_TAG)
+    unless moved
+      failures << "rake-compiler-dock #{stable} carries Ruby 4.1.0 final but rhoella's release.yml still " \
+                  "pins the #{RC_DOCK_IMAGE_TAG} rc image — move the cross-gem build to " \
+                  "ghcr.io/rake-compiler/rake-compiler-dock-image:#{stable}-mri-<platform> (tag/RCD_IMAGE + " \
+                  "RUBY_CC_VERSION) and release a new rhoella patch (rhoella/rhoella#379)"
+    end
+    report << ["rhoella 4.1 dock", "rake-compiler-dock", "release.yml off the rc image",
+               "stable #{stable}; #{moved ? 'rc image pin gone' : 'still pins the rc image'}",
+               moved ? "ok" : "FAIL"]
+  end
+rescue StandardError => e
+  failures << "rake-compiler-dock: #{e.message}"
+  report << ["rhoella 4.1 dock", "rake-compiler-dock", "-", "-", "FAIL"]
 end
 
 puts format("%-14s %-30s %-24s %-52s %s", "release", "registry", "expected", "found", "verdict")
