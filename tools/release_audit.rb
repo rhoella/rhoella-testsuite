@@ -267,6 +267,46 @@ rescue StandardError => e
   report << ["rhoella 4.1 dock", "rake-compiler-dock", "-", "-", "FAIL"]
 end
 
+# --- the pinned Rust: the toolchain drift watch (rhoella#395) ----------------
+# The gem pins one Rust channel — rust-toolchain.toml, every
+# docker/Dockerfile.* RUSTUP_DEFAULT_TOOLCHAIN and the native CI job (the
+# release-invariant step keeps the three equal): 1.100.1, the release before
+# Rust 1.101.0 enabled native TLS on *-windows-gnu, which the x64-mingw-ucrt
+# image's binutils cannot link yet (rhoella/rhoella#390). A pin that nobody
+# watches rots: once it trails the latest stable by more than one minor
+# release, fail with the bump runbook.
+PINNED_RUST_MAX_MINOR_LAG = 1
+RUST_STABLE_CHANNEL = "https://static.rust-lang.org/dist/channel-rust-stable.toml".freeze
+begin
+  toolchain = Base64.decode64(gh("repos/rhoella/rhoella/contents/rust-toolchain.toml").fetch("content"))
+  pinned = toolchain[/^channel\s*=\s*"(\d+\.\d+\.\d+)"/, 1]
+  raise "rust-toolchain.toml names no release channel" unless pinned
+
+  manifest = URI.parse(RUST_STABLE_CHANNEL).open("User-Agent" => "rhoella-release-audit").read
+  stable = manifest[/^\[pkg\.rustc\][^\[]*?^version = "(\d+\.\d+\.\d+)/m, 1]
+  raise "no stable rustc version in #{RUST_STABLE_CHANNEL}" unless stable
+
+  pinned_parts = pinned.split(".").first(2).map(&:to_i)
+  stable_parts = stable.split(".").first(2).map(&:to_i)
+  lag = if (stable_parts[0] - pinned_parts[0]).positive?
+          99
+        else
+          stable_parts[1] - pinned_parts[1]
+        end
+  drifted = lag > PINNED_RUST_MAX_MINOR_LAG
+  if drifted
+    failures << "the rhoella Rust pin #{pinned} trails stable #{stable} by #{lag} minor releases — bump " \
+                "rust-toolchain.toml, every docker/Dockerfile.* RUSTUP_DEFAULT_TOOLCHAIN and the ci.yml " \
+                "native job together, run the cross-image matrix (platform-smoke and container-smoke are " \
+                "the gate), and release a rhoella patch (rhoella/rhoella#395)"
+  end
+  report << ["rhoella rust pin", "rust-lang stable", "pin <= #{PINNED_RUST_MAX_MINOR_LAG} minor behind",
+             "pinned #{pinned}; stable #{stable} (#{lag} behind)", drifted ? "FAIL" : "ok"]
+rescue StandardError => e
+  failures << "rust pin: #{e.message}"
+  report << ["rhoella rust pin", "rust-lang stable", "-", "-", "FAIL"]
+end
+
 puts format("%-14s %-30s %-24s %-52s %s", "release", "registry", "expected", "found", "verdict")
 report.each do |row|
   puts format("%-14s %-30s %-24s %-52s %s", *row.map { |c| c.to_s[0, 60] })
