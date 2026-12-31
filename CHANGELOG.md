@@ -4,6 +4,10 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-testsuite).
 
+## [v0.1.26](https://github.com/rhoella/rhoella-testsuite/releases/tag/v0.1.26) — 2027-01-01
+
+`surfaces.json` gains the `migrate_icu_mf1` row (rhoella/rhoella#465, the Ruby-only `Rhoella::Migrate.icu_mf1` ICU MessageFormat 1 → MF2/Fluent converter; 180 surfaces). `RUNTIME-CONTRACT.md` unchanged.
+
 ## [v0.1.25](https://github.com/rhoella/rhoella-testsuite/releases/tag/v0.1.25) — 2027-01-01
 
 `RUNTIME-CONTRACT.md` segmentation section updated for the Unicode 18.0.0 UAX #29/#14 rule revisions (rhoella/rhoella-cldr#177, rhoella/rhoella#475): the GB9c ruling is closed — the CLDR 49.1 grapheme rule 9.3 carries the Unicode 18 final `\p{InCB=Linker} \p{InCB=Extend}* × \p{InCB=Consonant}` text (rhoella-cldr 0.2.54), the UCD 18.0.0 grapheme break tests pass 853/853 with 0 ruled, and the Node `Intl.Segmenter` gate carries the `icu-gb9c-revision` ruling for the 3 cases where ICU 78.3 (Unicode 17) still applies the pre-revision rule. The 281-case oracle is unchanged (sha256 `6a5623…`). `surfaces.json` unchanged.
