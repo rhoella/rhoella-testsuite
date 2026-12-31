@@ -4,6 +4,10 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-testsuite).
 
+## [v0.1.27](https://github.com/rhoella/rhoella-testsuite/releases/tag/v0.1.27) — 2027-01-01
+
+`surfaces.json` gains the `xliff_export` and `xliff_import` rows (rhoella/rhoella#464, the Ruby-only `Rhoella::Xliff.export` / `.import` XLIFF 2.2 + `pgs:1.0` round-trip; 182 surfaces). `RUNTIME-CONTRACT.md` unchanged.
+
 ## [v0.1.26](https://github.com/rhoella/rhoella-testsuite/releases/tag/v0.1.26) — 2027-01-01
 
 `surfaces.json` gains the `migrate_icu_mf1` row (rhoella/rhoella#465, the Ruby-only `Rhoella::Migrate.icu_mf1` ICU MessageFormat 1 → MF2/Fluent converter; 180 surfaces). `RUNTIME-CONTRACT.md` unchanged.
