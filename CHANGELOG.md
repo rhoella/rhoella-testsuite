@@ -4,6 +4,10 @@ Every notable change is documented here, newest first. The GitHub
 Release objects are the canonical record — this file mirrors them
 (rhoella/rhoella-testsuite).
 
+## [v0.1.28](https://github.com/rhoella/rhoella-testsuite/releases/tag/v0.1.28) — 2027-01-01
+
+`RUNTIME-CONTRACT.md` transforms section updated for rhoella/rhoella#470: UnicodeSet string elements (`{abc}`), `Any-Title`/`Title` (ICU TitlecaseTransliterator semantics), `\xHH` escapes, quoted backslashes and the width inverse — **285 of 380 transforms supported** (was 265; the remaining 95 are chains to transforms absent from CLDR's `common/transforms`); the transforms oracle is 137 cases / 20 lookups / 285-id list (sha256 `ae3d728e…`). `surfaces.json` unchanged (182).
+
 ## [v0.1.27](https://github.com/rhoella/rhoella-testsuite/releases/tag/v0.1.27) — 2027-01-01
 
 `surfaces.json` gains the `xliff_export` and `xliff_import` rows (rhoella/rhoella#464, the Ruby-only `Rhoella::Xliff.export` / `.import` XLIFF 2.2 + `pgs:1.0` round-trip; 182 surfaces). `RUNTIME-CONTRACT.md` unchanged.
